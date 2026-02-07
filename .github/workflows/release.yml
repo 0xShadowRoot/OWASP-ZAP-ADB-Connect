@@ -1,0 +1,54 @@
+name: Build and Release ZAP Add-on
+
+on:
+  push:
+    tags:
+      - 'v*'  # Triggers on tags like v1.0.0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ADB Connect
+        uses: actions/checkout@v4
+        with:
+          path: adbconnect
+
+      - name: Checkout ZAP Extensions (Minimal)
+        uses: actions/checkout@v4
+        with:
+          repository: zaproxy/zap-extensions
+          path: zap-extensions
+          sparse-checkout: |
+            gradle
+            gradlew
+            build.gradle.kts
+            settings.gradle.kts
+            gradle.properties
+            build-logic
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Prepare Build Environment
+        run: |
+          # Move your addon into the zap-extensions structure for the build
+          mkdir -p zap-extensions/addOns/adbconnect
+          cp -r adbconnect/* zap-extensions/addOns/adbconnect/
+          # Register the addon in settings
+          echo 'includeAddOn("adbconnect")' >> zap-extensions/settings.gradle.kts
+
+      - name: Build .zap File
+        working-directory: zap-extensions
+        run: ./gradlew :addOns:adbconnect:copyZapAddOn
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: zap-extensions/addOns/adbconnect/build/zapAddOn/*.zap
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
