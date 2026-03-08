@@ -1,10 +1,10 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:de99a9e4-ffe7-45f1-87b8-acaf2ab254b6",
+  "serialNumber" : "urn:uuid:8bdc6cdb-4d85-4d7d-a623-e31dfc5228ce",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-03-07T13:09:56Z",
+    "timestamp" : "2026-03-08T12:30:58Z",
     "tools" : {
       "components" : [
         {
@@ -18,19 +18,24 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.zaproxy.addon/adbconnect@0.1.0?project_path=%3AaddOns%3Aadbconnect",
+      "bom-ref" : "pkg:maven/org.zaproxy.addon/adbconnect@1.0.0?project_path=%3AaddOns%3Aadbconnect",
       "group" : "org.zaproxy.addon",
       "name" : "adbconnect",
-      "version" : "0.1.0",
-      "purl" : "pkg:maven/org.zaproxy.addon/adbconnect@0.1.0?project_path=%3AaddOns%3Aadbconnect",
+      "version" : "1.0.0",
+      "purl" : "pkg:maven/org.zaproxy.addon/adbconnect@1.0.0?project_path=%3AaddOns%3Aadbconnect",
       "modified" : false,
-      "externalReferences" : [ ]
+      "externalReferences" : [
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/zaproxy/zap-extensions.git"
+        }
+      ]
     },
     "licenses" : [ ]
   },
   "dependencies" : [
     {
-      "ref" : "pkg:maven/org.zaproxy.addon/adbconnect@0.1.0?project_path=%3AaddOns%3Aadbconnect",
+      "ref" : "pkg:maven/org.zaproxy.addon/adbconnect@1.0.0?project_path=%3AaddOns%3Aadbconnect",
       "dependsOn" : [ ]
     }
   ]

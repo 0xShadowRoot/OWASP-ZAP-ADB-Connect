@@ -1,16 +1,16 @@
 <zapaddon>
     <name>ADB Connect</name>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <status>alpha</status>
-    <description>ADB Connect Extension for ZAP</description>
-    <author>Dhyan Sagar</author>
+    <description>Advanced ADB Proxy and Certificate Manager for Android Interception (supports Windows, Mac Silicon, and Linux).</description>
+    <author>dhyansagar (0xShadowRoot)</author>
     <changes>&lt;ul>
 &lt;li>First version.&lt;/li>
 &lt;/ul>
 </changes>
     <repo>https://github.com/zaproxy/zap-extensions/</repo>
     <extensions>
-        <extension>org.zaproxy.addon.simpleexample.ExtensionADBConnect</extension>
+        <extension>org.zaproxy.addon.adbconnect.ExtensionADBConnect</extension>
     </extensions>
     <files>
         <file>example/ExampleFile.txt</file>
