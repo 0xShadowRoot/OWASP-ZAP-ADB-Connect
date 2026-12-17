@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE index
+  PUBLIC "-//Sun Microsystems Inc.//DTD JavaHelp Index Version 1.0//EN"
+         "http://java.sun.com/products/javahelp/index_2_0.dtd">
+
+<index version="2.0">
+	<indexitem text="ADB Connect" target="addon.adbconnect" />
+	<indexitem text="ADB Connect options" target="addon.adbconnect.options" />
+	<indexitem text="Android" target="addon.adbconnect" />
+</index>

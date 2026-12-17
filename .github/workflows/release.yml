@@ -3,29 +3,27 @@ name: Build and Release ZAP Add-on
 on:
   push:
     tags:
-      - 'v*'  # Triggers on tags like v1.0.0
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout ADB Connect
-        uses: actions/checkout@v4
-        with:
-          path: adbconnect
-
-      - name: Checkout ZAP Extensions (Minimal)
+      - name: Checkout ZAP Extensions
         uses: actions/checkout@v4
         with:
           repository: zaproxy/zap-extensions
           path: zap-extensions
-          sparse-checkout: |
-            gradle
-            gradlew
-            build.gradle.kts
-            settings.gradle.kts
-            gradle.properties
-            build-logic
+          fetch-depth: 1
+
+      - name: Checkout ADB Connect
+        uses: actions/checkout@v4
+        with:
+          # The project directory must be named after the add-on ID.
+          path: zap-extensions/addOns/adbconnect
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -34,21 +32,19 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
-      - name: Prepare Build Environment
-        run: |
-          # Move your addon into the zap-extensions structure for the build
-          mkdir -p zap-extensions/addOns/adbconnect
-          cp -r adbconnect/* zap-extensions/addOns/adbconnect/
-          # Register the addon in settings
-          echo 'includeAddOn("adbconnect")' >> zap-extensions/settings.gradle.kts
-
-      - name: Build .zap File
+      - name: Register the add-on
         working-directory: zap-extensions
-        run: ./gradlew :addOns:adbconnect:copyZapAddOn
+        run: |
+          grep -q '"adbconnect"' settings.gradle.kts || \
+            sed -i 's/^\(\s*\)"alertFilters",/\1"adbconnect",\n\1"alertFilters",/' settings.gradle.kts
+          grep -q '"adbconnect"' settings.gradle.kts
+
+      - name: Test and build the .zap file
+        working-directory: zap-extensions
+        run: ./gradlew :addOns:adbconnect:spotlessCheck :addOns:adbconnect:test :addOns:adbconnect:jarZapAddOn
 
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: zap-extensions/addOns/adbconnect/build/zapAddOn/*.zap
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          files: zap-extensions/addOns/adbconnect/build/zapAddOn/bin/*.zap

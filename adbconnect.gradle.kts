@@ -1,12 +1,23 @@
-version = "1.0.0"
-description = "Advanced ADB Proxy and Certificate Manager for Android Interception (supports Windows, Mac Silicon, and Linux)."
+description = "Sets the proxy and injects the ZAP Root CA into the system trust store of Android devices over ADB."
 
 zapAddOn {
     addOnName.set("ADB Connect")
-    zapVersion.set("2.14.0")
 
     manifest {
         author.set("dhyansagar (0xShadowRoot)")
+        repo.set("https://github.com/0xShadowRoot/OWASP-ZAP-ADB-Connect")
+        dependencies {
+            addOns {
+                register("network") {
+                    version.set(">= 0.2.0")
+                }
+            }
+        }
+    }
+
+    apiClientGen {
+        api.set("org.zaproxy.addon.adbconnect.AdbConnectApi")
+        messages.set(file("src/main/resources/org/zaproxy/addon/adbconnect/resources/Messages.properties"))
     }
 }
 
@@ -14,12 +25,11 @@ crowdin {
     configuration {
         val resourcesPath = "org/zaproxy/addon/${zapAddOn.addOnId.get()}/resources/"
         tokens.put("%messagesPath%", resourcesPath)
-        tokens.put("%helpPath%", resourcesPath) // If this is here, help files are expected
+        tokens.put("%helpPath%", resourcesPath)
     }
 }
 
 dependencies {
-    zapAddOn("commonlib")
     zapAddOn("network")
 
     testImplementation(project(":testutils"))

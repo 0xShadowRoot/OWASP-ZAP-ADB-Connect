@@ -1,2 +1,10 @@
 .DS_Store
-.github/.DS_Store
+build/
+bin/
+.gradle/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/

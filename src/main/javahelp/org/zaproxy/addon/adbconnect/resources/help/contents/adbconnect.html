@@ -1,0 +1,84 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<HTML>
+<HEAD>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8">
+<TITLE>
+ADB Connect
+</TITLE>
+</HEAD>
+<BODY>
+<H1><IMG SRC="images/adbconnect.png"> ADB Connect</H1>
+This add-on configures Android devices and emulators, connected through ADB, to be intercepted by ZAP:
+<ul>
+<li>sets the global HTTP proxy of the device to ZAP's main proxy;</li>
+<li>installs the ZAP Root CA certificate in the <b>system</b> trust store of rooted devices, so that
+apps targeting Android 7+ (which ignore user installed CAs) trust ZAP.</li>
+</ul>
+
+<H2>Requirements</H2>
+<ul>
+<li>The Android SDK platform-tools (<code>adb</code>). It is auto-detected, or can be set in the <a href="options.html">options</a>.</li>
+<li>USB debugging enabled on the device.</li>
+<li>For the certificate injection, root access: an emulator image without Google Play (the add-on uses
+<code>adb root</code> if already enabled, or <code>su</code>), or a device rooted with Magisk/KernelSU
+with root granted to the Shell.</li>
+</ul>
+
+<H2>ADB Connect panel</H2>
+The panel, shown at the bottom of the main window, has the following actions:
+<dl>
+<dt><b>Refresh</b></dt>
+<dd>Lists the devices known to ADB. Devices not ready (e.g. <i>unauthorized</i>) are shown with their state.</dd>
+<dt><b>Check Device</b></dt>
+<dd>Shows the Android version, API level, the root method available, whether the Android 14+ APEX
+trust store is used, the current proxy and whether the ZAP Root CA is installed.</dd>
+<dt><b>Set Proxy</b></dt>
+<dd>Sets the global HTTP proxy of the device. By default <code>adb reverse</code> is used, so the device
+connects to <code>127.0.0.1:&lt;ZAP port&gt;</code> which is forwarded to ZAP through ADB. This works with
+emulators and USB devices and does not require ZAP to listen on the network.</dd>
+<dt><b>Clear Proxy</b></dt>
+<dd>Removes the global HTTP proxy and the <code>adb reverse</code> forwarding.</dd>
+<dt><b>Inject CA Cert</b></dt>
+<dd>Installs the ZAP Root CA certificate as a system CA (requires root), see below.</dd>
+<dt><b>Remove CA Cert</b></dt>
+<dd>Restores the original system trust store (requires root). Rebooting the device does the same.</dd>
+</dl>
+The log shows every <code>adb</code> command executed and its output, to help diagnose problems.
+
+<H2>How the certificate injection works</H2>
+The certificate is obtained directly from ZAP (Network add-on) and named after its OpenSSL
+<code>subject_hash_old</code> (e.g. <code>9a5ba575.0</code>), as Android expects. The certificate and a
+shell script are pushed to <code>/data/local/tmp/zap-adbconnect</code> and the script is run as root:
+<ol>
+<li>a <code>tmpfs</code> overlay with a copy of the current CA certificates is mounted on
+<code>/system/etc/security/cacerts</code> and the ZAP certificate is added to it, with the
+proper owner, permissions and SELinux context;</li>
+<li>on Android 14+ the CA certificates come from the Conscrypt APEX
+(<code>/apex/com.android.conscrypt/cacerts</code>), which is mounted per process, so the overlay is
+bind mounted, with <code>nsenter</code>, into the mount namespace of the Zygote processes (affects apps
+started afterwards) and of every running app.</li>
+</ol>
+The system partition is never modified and SELinux is not disabled. The overlay lasts until the device
+reboots. Running the injection again reuses the existing overlay. Restart the target app if the
+certificate is not picked up.
+<p>
+Apps that use certificate pinning still reject ZAP's certificates, that requires other techniques
+(e.g. Frida) outside the scope of this add-on.
+
+<H2>Open URL on Android Device</H2>
+The <b>Open URL on Android Device</b> context menu item, available on HTTP messages, opens the URL of the
+message in the default browser of the device selected in the panel.
+
+<H2>API</H2>
+The add-on provides the <code>adbConnect</code> API, which allows to automate the setup, e.g. with ZAP in
+daemon mode:
+<ul>
+<li>views: <code>devices</code>, <code>deviceInfo</code>;</li>
+<li>actions: <code>setProxy</code>, <code>clearProxy</code>, <code>injectCertificate</code>,
+<code>removeCertificate</code>, <code>openUrl</code>.</li>
+</ul>
+The <code>serial</code> parameter is optional when exactly one device is connected, for example:<br>
+<code>http://zap/JSON/adbConnect/action/injectCertificate/</code>
+
+</BODY>
+</HTML>

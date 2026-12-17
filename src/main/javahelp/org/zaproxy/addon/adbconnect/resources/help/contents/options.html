@@ -1,0 +1,37 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<HTML>
+<HEAD>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=utf-8">
+<TITLE>
+Options ADB Connect screen
+</TITLE>
+</HEAD>
+<BODY>
+<H1>Options ADB Connect screen</H1>
+This screen allows you to configure the <a href="adbconnect.html">ADB Connect</a> options:
+
+<H3>adb executable</H3>
+The path to the <code>adb</code> executable. Leave it empty to auto-detect it, in order:
+<code>ANDROID_HOME</code>, <code>ANDROID_SDK_ROOT</code>, the default Android SDK location of the
+operating system (e.g. <code>~/Library/Android/sdk</code> on macOS, <code>~/Android/Sdk</code> on Linux,
+<code>%LOCALAPPDATA%\Android\Sdk</code> on Windows), Homebrew and the <code>PATH</code>.
+The executable currently detected is shown below the field.
+
+<H3>Use adb reverse to reach ZAP</H3>
+If enabled (the default), <b>Set Proxy</b> forwards the ZAP port from the device to this machine with
+<code>adb reverse</code> and sets the device proxy to <code>127.0.0.1</code>. Works with emulators and
+USB devices without exposing ZAP to the network. ZAP's main proxy must be bound to
+<code>localhost</code> or all interfaces.
+
+<H3>Proxy host used by the device</H3>
+The address of this machine as seen from the device, used when not using <code>adb reverse</code>, for
+example <code>10.0.2.2</code> for the Android emulator, <code>10.0.3.2</code> for Genymotion or the LAN IP
+address for devices connected through Wi-Fi. ZAP's main proxy must listen on an address reachable by the
+device.
+
+<H3>Command timeout</H3>
+The maximum time, in seconds, each <code>adb</code> command is allowed to run. Commands that use
+<code>su</code> are given at least 30 seconds, to allow granting root access on the device.
+
+</BODY>
+</HTML>
